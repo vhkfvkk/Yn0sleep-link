@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>y.n0sleep | Web Dev & Ethical Hacker</title>
+<link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Orbitron:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --green: #00ff41;
+    --dark-green: #00cc33;
+    --dim-green: #00ff4133;
+    --bg: #0a0a0a;
+    --card: #111111;
+    --border: #00ff4122;
+    --text: #ccffcc;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Share Tech Mono', monospace;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 40px 20px 60px;
+    position: relative;
+    overflow-x: hidden;
+  }
+
+  /* Matrix rain canvas */
+  #matrix {
+    position: fixed;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    z-index: 0;
+    opacity: 0.07;
+  }
+
+  .container {
+    position: relative;
+    z-index: 1;
+    width: 100%;
+    max-width: 480px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+  }
+
+  /* Avatar */
+  .avatar-wrap {
+    position: relative;
+    width: 100px;
+    height: 100px;
+    margin-bottom: 4px;
+  }
+  .avatar-ring {
+    position: absolute;
+    inset: -6px;
+    border-radius: 50%;
+    border: 2px solid var(--green);
+    animation: spin 6s linear infinite;
+    border-top-color: transparent;
+    border-right-color: transparent;
+  }
+  .avatar-ring2 {
+    position: absolute;
+    inset: -12px;
+    border-radius: 50%;
+    border: 1px solid var(--dim-green);
+    animation: spin 10s linear infinite reverse;
+    border-bottom-color: transparent;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  .avatar {
+    width: 100px;
+    height: 100px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #0f2, #060);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 42px;
+    font-family: 'Orbitron', monospace;
+    color: var(--green);
+    text-shadow: 0 0 20px var(--green);
+    position: relative;
+    z-index: 1;
+  }
+
+  /* Name & title */
+  .name {
+    font-family: 'Orbitron', monospace;
+    font-size: 1.6rem;
+    font-weight: 900;
+    color: var(--green);
+    text-shadow: 0 0 30px var(--green), 0 0 60px #00ff4155;
+    letter-spacing: 3px;
+    text-align: center;
+    animation: flicker 4s infinite;
+  }
+  @keyframes flicker {
+    0%,95%,100% { opacity: 1; }
+    96% { opacity: 0.7; }
+    97% { opacity: 1; }
+    98% { opacity: 0.5; }
+    99% { opacity: 1; }
+  }
+
+  .handle {
+    font-size: 0.8rem;
+    color: #555;
+    letter-spacing: 2px;
+    margin-top: -6px;
+  }
+
+  .tagline {
+    font-size: 0.78rem;
+    color: #00ff41aa;
+    text-align: center;
+    letter-spacing: 1px;
+    margin-bottom: 6px;
+    line-height: 1.6;
+  }
+
+  /* Terminal typing bio */
+  .terminal-box {
+    width: 100%;
+    background: #0d0d0d;
+    border: 1px solid var(--border);
+    border-left: 3px solid var(--green);
+    border-radius: 4px;
+    padding: 12px 16px;
+    font-size: 0.75rem;
+    color: #00cc33;
+    line-height: 1.8;
+    margin-bottom: 8px;
+  }
+  .terminal-box .prompt { color: var(--green); }
+  .terminal-box .output { color: #88ff88; }
+  .cursor {
+    display: inline-block;
+    width: 8px;
+    height: 14px;
+    background: var(--green);
+    animation: blink 1s step-end infinite;
+    vertical-align: middle;
+    margin-left: 2px;
+  }
+  @keyframes blink { 50% { opacity: 0; } }
+
+  /* Section label */
+  .section-label {
+    width: 100%;
+    font-size: 0.65rem;
+    letter-spacing: 4px;
+    color: #00ff4166;
+    text-transform: uppercase;
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 6px;
+    margin-top: 8px;
+  }
+
+  /* Link buttons */
+  .link-btn {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 14px 20px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    text-decoration: none;
+    color: var(--text);
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.88rem;
+    transition: all 0.25s ease;
+    position: relative;
+    overflow: hidden;
+    cursor: pointer;
+  }
+  .link-btn::before {
+    content: '';
+    position: absolute;
+    left: 0; top: 0; bottom: 0;
+    width: 3px;
+    background: var(--green);
+    transform: scaleY(0);
+    transition: transform 0.25s ease;
+    transform-origin: bottom;
+  }
+  .link-btn:hover {
+    background: #0d1f0d;
+    border-color: var(--green);
+    color: var(--green);
+    transform: translateX(4px);
+    box-shadow: 0 0 20px #00ff4115, inset 0 0 20px #00ff4108;
+  }
+  .link-btn:hover::before { transform: scaleY(1); }
+
+  .link-icon {
+    font-size: 1.2rem;
+    min-width: 28px;
+    text-align: center;
+  }
+  .link-info { display: flex; flex-direction: column; gap: 2px; }
+  .link-title { font-weight: bold; letter-spacing: 1px; }
+  .link-sub { font-size: 0.68rem; color: #444; }
+  .link-btn:hover .link-sub { color: #00ff4166; }
+
+  .link-arrow {
+    margin-left: auto;
+    font-size: 0.8rem;
+    color: #333;
+    transition: color 0.25s, transform 0.25s;
+  }
+  .link-btn:hover .link-arrow { color: var(--green); transform: translateX(4px); }
+
+  /* Telegram special highlight */
+  .link-btn.featured {
+    border-color: #00ff4155;
+    background: #0a1a0a;
+  }
+  .link-btn.featured .link-sub { color: #00ff4155; }
+
+  /* Scan line effect */
+  .link-btn::after {
+    content: '';
+    position: absolute;
+    top: -100%;
+    left: 0; right: 0;
+    height: 40%;
+    background: linear-gradient(transparent, #00ff4108, transparent);
+    transition: top 0.4s ease;
+  }
+  .link-btn:hover::after { top: 100%; }
+
+  /* Stats bar */
+  .stats {
+    width: 100%;
+    display: flex;
+    justify-content: space-around;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 12px;
+    margin-top: 6px;
+  }
+  .stat { text-align: center; }
+  .stat-num {
+    font-family: 'Orbitron', monospace;
+    font-size: 1rem;
+    color: var(--green);
+    text-shadow: 0 0 10px var(--green);
+  }
+  .stat-label { font-size: 0.62rem; color: #444; letter-spacing: 1px; }
+
+  /* Footer */
+  .footer {
+    margin-top: 30px;
+    font-size: 0.6rem;
+    color: #222;
+    letter-spacing: 2px;
+    text-align: center;
+  }
+  .footer span { color: #00ff4133; }
+</style>
+</head>
+<body>
+
+<canvas id="matrix"></canvas>
+
+<div class="container">
+
+  <!-- Avatar -->
+  <div class="avatar-wrap">
+    <div class="avatar-ring"></div>
+    <div class="avatar-ring2"></div>
+    <div class="avatar">Y</div>
+  </div>
+
+  <!-- Name -->
+  <div class="name">y.n0sleep</div>
+  <div class="handle">@y.n0sleep • YABAW</div>
+
+  <div class="tagline">
+    💻 Web Developer &amp; Designer<br>
+    🔐 Ethical Hacking Trainer<br>
+    🌐 Building &amp; Securing the Web
+  </div>
+
+  <!-- Terminal bio -->
+  <div class="terminal-box">
+    <div><span class="prompt">root@y.n0sleep:~$</span> whoami</div>
+    <div class="output">→ Ethical Hacker | Web Dev | Trainer</div>
+    <div><span class="prompt">root@y.n0sleep:~$</span> cat motto.txt</div>
+    <div class="output">→ LEGENDS DON'T BORN GREAT, THEY BUILD GREAT.</div>
+    <div><span class="prompt">root@y.n0sleep:~$</span> <span class="cursor"></span></div>
+  </div>
+
+  <!-- Stats -->
+  <div class="stats">
+    <div class="stat">
+      <div class="stat-num">403</div>
+      <div class="stat-label">FOLLOWERS</div>
+    </div>
+    <div class="stat">
+      <div class="stat-num">287</div>
+      <div class="stat-label">FOLLOWING</div>
+    </div>
+    <div class="stat">
+      <div class="stat-num">∞</div>
+      <div class="stat-label">SKILLS</div>
+    </div>
+  </div>
+
+  <!-- Telegram Links -->
+  <div class="section-label">// TELEGRAM</div>
+
+  <a href="https://t.me/yabew_courses" target="_blank" class="link-btn featured">
+    <div class="link-icon">📚</div>
+    <div class="link-info">
+      <div class="link-title">MY COURSES CHANNEL</div>
+      <div class="link-sub">t.me/yabew_courses • Hacking & Web Dev Courses</div>
+    </div>
+    <div class="link-arrow">→</div>
+  </a>
+
+  <a href="https://t.me/Imangadazhi" target="_blank" class="link-btn featured">
+    <div class="link-icon">💬</div>
+    <div class="link-info">
+      <div class="link-title">DIRECT MESSAGE ME</div>
+      <div class="link-sub">t.me/Imangadazhi • Chat, Hire, Collaborate</div>
+    </div>
+    <div class="link-arrow">→</div>
+  </a>
+
+  <!-- Web & Dev Links -->
+  <div class="section-label">// WEB & CODE</div>
+
+  <a href="https://github.com/yn0sleep" target="_blank" class="link-btn">
+    <div class="link-icon">🐙</div>
+    <div class="link-info">
+      <div class="link-title">GITHUB — MY CODE</div>
+      <div class="link-sub">github.com/yn0sleep • Open Source Projects</div>
+    </div>
+    <div class="link-arrow">→</div>
+  </a>
+
+  <a href="https://tryhackme.com" target="_blank" class="link-btn">
+    <div class="link-icon">🔐</div>
+    <div class="link-info">
+      <div class="link-title">TRYHACKME — PRACTICE</div>
+      <div class="link-sub">Learn Ethical Hacking Labs</div>
+    </div>
+    <div class="link-arrow">→</div>
+  </a>
+
+  <!-- Contact -->
+  <div class="section-label">// CONTACT</div>
+
+  <a href="https://www.instagram.com/y.n0sleep" target="_blank" class="link-btn">
+    <div class="link-icon">📸</div>
+    <div class="link-info">
+      <div class="link-title">INSTAGRAM</div>
+      <div class="link-sub">@y.n0sleep • Follow for Tips & Updates</div>
+    </div>
+    <div class="link-arrow">→</div>
+  </a>
+
+  <a href="mailto:abiotyabets@gmail.com" class="link-btn">
+    <div class="link-icon">📧</div>
+    <div class="link-info">
+      <div class="link-title">EMAIL ME</div>
+      <div class="link-sub">abiotyabets@gmail.com • For business & collaborations</div>
+    </div>
+    <div class="link-arrow">→</div>
+  </a>
+
+  <div class="footer">
+    <span>LEGENDS DON'T BORN GREAT — THEY BUILD GREAT</span><br>
+    © 2026 y.n0sleep • ALL SYSTEMS OPERATIONAL
+  </div>
+
+</div>
+
+<script>
+  // Matrix rain
+  const canvas = document.getElementById('matrix');
+  const ctx = canvas.getContext('2d');
+  canvas.width = window.innerWidth;
+  canvas.height = window.innerHeight;
+  const cols = Math.floor(canvas.width / 16);
+  const drops = Array(cols).fill(1);
+  const chars = 'アイウエオカキクケコサシスセソタチツテトナニヌネノ01アイ10ウ01ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789@#$%^&*()';
+
+  function drawMatrix() {
+    ctx.fillStyle = 'rgba(10,10,10,0.05)';
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    ctx.fillStyle = '#00ff41';
+    ctx.font = '14px Share Tech Mono';
+    drops.forEach((y, i) => {
+      const char = chars[Math.floor(Math.random() * chars.length)];
+      ctx.fillText(char, i * 16, y * 16);
+      if (y * 16 > canvas.height && Math.random() > 0.975) drops[i] = 0;
+      drops[i]++;
+    });
+  }
+  setInterval(drawMatrix, 50);
+  window.addEventListener('resize', () => {
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+  });
+</script>
+
+</body>
+</html>
